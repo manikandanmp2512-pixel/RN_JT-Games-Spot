@@ -1,252 +1,69 @@
-import {
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import React from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 type Props = {
   angle: number;
   power: number;
+  strikerX: number;
   onAngleChange: (value: number) => void;
   onPowerChange: (value: number) => void;
+  onStrikerChange: (value: number) => void;
   onShoot: () => void;
+  disabled?: boolean;
 };
 
-const CarromControls = ({
-  angle,
-  power,
-  onAngleChange,
-  onPowerChange,
-  onShoot,
-}: Props) => {
+export default function CarromControls({
+  angle, power, strikerX, onAngleChange, onPowerChange, onStrikerChange, onShoot, disabled,
+}: Props) {
   return (
-    <View style={styles.container}>
-
+    <View style={styles.wrap}>
+      <View style={styles.positionHead}>
+        <Text style={styles.label}>STRIKER POSITION</Text>
+        <Text style={styles.value}>{Math.round(strikerX)}%</Text>
+      </View>
       <View style={styles.row}>
-        <TouchableOpacity
-          style={styles.controlButton}
-          onPress={() =>
-            onAngleChange(angle - 10)
-          }
-        >
-          <Text style={styles.controlText}>
-            ◀
-          </Text>
-        </TouchableOpacity>
-
-        <View style={styles.info}>
-          <Text style={styles.label}>
-            AIM
-          </Text>
-
-          <Text style={styles.value}>
-            {angle}°
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          style={styles.controlButton}
-          onPress={() =>
-            onAngleChange(angle + 10)
-          }
-        >
-          <Text style={styles.controlText}>
-            ▶
-          </Text>
-        </TouchableOpacity>
+        <TouchableOpacity disabled={disabled} style={styles.step} onPress={() => onStrikerChange(Math.max(12, strikerX - 4))}><Text style={styles.stepText}>−</Text></TouchableOpacity>
+        <View style={styles.track}><View style={[styles.fill, { width: `${strikerX}%` }]} /><View style={[styles.thumb, { left: `${strikerX}%` }]} /></View>
+        <TouchableOpacity disabled={disabled} style={styles.step} onPress={() => onStrikerChange(Math.min(88, strikerX + 4))}><Text style={styles.stepText}>+</Text></TouchableOpacity>
       </View>
-
-      <View style={styles.powerBox}>
-        <Text style={styles.powerTitle}>
-          POWER
-        </Text>
-
-        <View style={styles.powerTrack}>
-          <View
-            style={[
-              styles.powerFill,
-              {
-                width: `${power}%`,
-              },
-            ]}
-          />
-        </View>
-
-        <View style={styles.powerButtons}>
-          <TouchableOpacity
-            style={styles.smallButton}
-            onPress={() =>
-              onPowerChange(
-                Math.max(10, power - 10)
-              )
-            }
-          >
-            <Text style={styles.buttonText}>
-              −
-            </Text>
-          </TouchableOpacity>
-
-          <Text style={styles.powerValue}>
-            {power}%
-          </Text>
-
-          <TouchableOpacity
-            style={styles.smallButton}
-            onPress={() =>
-              onPowerChange(
-                Math.min(100, power + 10)
-              )
-            }
-          >
-            <Text style={styles.buttonText}>
-              +
-            </Text>
-          </TouchableOpacity>
-        </View>
+      <View style={styles.adjustRow}>
+        <TouchableOpacity disabled={disabled} onPress={() => onAngleChange(Math.max(-65, angle - 5))} style={styles.angleButton}><Text style={styles.angleText}>↶</Text></TouchableOpacity>
+        <View style={styles.readout}><Text style={styles.label}>AIM ANGLE</Text><Text style={styles.value}>{angle > 0 ? "+" : ""}{Math.round(angle)}°</Text></View>
+        <TouchableOpacity disabled={disabled} onPress={() => onAngleChange(Math.min(65, angle + 5))} style={styles.angleButton}><Text style={styles.angleText}>↷</Text></TouchableOpacity>
       </View>
-
-      <TouchableOpacity
-        style={styles.shootButton}
-        onPress={onShoot}
-        activeOpacity={0.8}
-      >
-        <Text style={styles.shootIcon}>
-          🎯
-        </Text>
-
-        <Text style={styles.shootText}>
-          SHOOT
-        </Text>
+      <View style={styles.adjustRow}>
+        <Text style={styles.label}>POWER</Text>
+        <TouchableOpacity disabled={disabled} onPress={() => onPowerChange(Math.max(10, power - 5))} style={styles.powerButton}><Text style={styles.stepText}>−</Text></TouchableOpacity>
+        <View style={styles.powerTrack}><View style={[styles.powerFill, { width: `${power}%` }]} /></View>
+        <TouchableOpacity disabled={disabled} onPress={() => onPowerChange(Math.min(100, power + 5))} style={styles.powerButton}><Text style={styles.stepText}>+</Text></TouchableOpacity>
+        <Text style={styles.value}>{power}%</Text>
+      </View>
+      <TouchableOpacity disabled={disabled} onPress={onShoot} style={[styles.shoot, disabled && styles.disabled]}>
+        <Text style={styles.shootText}>STRIKE  ›</Text>
       </TouchableOpacity>
-
     </View>
   );
-};
-
-export default CarromControls;
+}
 
 const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    marginTop: 15,
-  },
-
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-
-  controlButton: {
-    width: 52,
-    height: 45,
-    borderRadius: 14,
-    backgroundColor: "#263A78",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#586FC5",
-  },
-
-  controlText: {
-    color: "#FFFFFF",
-    fontSize: 22,
-    fontWeight: "900",
-  },
-
-  info: {
-    alignItems: "center",
-  },
-
-  label: {
-    color: "#91A5E8",
-    fontSize: 11,
-    fontWeight: "800",
-  },
-
-  value: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "900",
-  },
-
-  powerBox: {
-    marginTop: 15,
-    padding: 12,
-    borderRadius: 15,
-    backgroundColor: "#182654",
-  },
-
-  powerTitle: {
-    color: "#AAB8EA",
-    fontSize: 11,
-    fontWeight: "900",
-  },
-
-  powerTrack: {
-    height: 9,
-    marginTop: 8,
-    borderRadius: 10,
-    overflow: "hidden",
-    backgroundColor: "#343E63",
-  },
-
-  powerFill: {
-    height: "100%",
-    backgroundColor: "#FF9D00",
-    borderRadius: 10,
-  },
-
-  powerButtons: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 9,
-  },
-
-  smallButton: {
-    width: 35,
-    height: 30,
-    borderRadius: 9,
-    backgroundColor: "#354B8E",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "900",
-  },
-
-  powerValue: {
-    width: 70,
-    textAlign: "center",
-    color: "#FFFFFF",
-    fontWeight: "900",
-  },
-
-  shootButton: {
-    height: 62,
-    marginTop: 15,
-    borderRadius: 18,
-    backgroundColor: "#FF8A00",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    elevation: 8,
-  },
-
-  shootIcon: {
-    fontSize: 25,
-    marginRight: 10,
-  },
-
-  shootText: {
-    color: "#FFFFFF",
-    fontSize: 19,
-    fontWeight: "900",
-    letterSpacing: 1,
-  },
+  wrap: { width: "100%", marginTop: 12, padding: 12, borderRadius: 15, backgroundColor: "#4A140F", borderWidth: 1, borderColor: "#9D5732" },
+  positionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  label: { color: "#EBC9A0", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
+  value: { color: "#FFF1D8", fontSize: 11, fontWeight: "900" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 },
+  step: { width: 30, height: 30, borderRadius: 15, backgroundColor: "#7C3322", alignItems: "center", justifyContent: "center" },
+  stepText: { color: "#FFF0D6", fontSize: 20, fontWeight: "800" },
+  track: { flex: 1, height: 8, borderRadius: 8, backgroundColor: "#29100D", justifyContent: "center" },
+  fill: { height: 8, borderRadius: 8, backgroundColor: "#E9B36F" },
+  thumb: { position: "absolute", width: 16, height: 16, borderRadius: 9, marginLeft: -8, backgroundColor: "#FFF1D9", borderWidth: 2, borderColor: "#A96A3D" },
+  adjustRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, gap: 9 },
+  angleButton: { width: 36, height: 34, borderRadius: 10, backgroundColor: "#733020", alignItems: "center", justifyContent: "center" },
+  angleText: { color: "#FFE3BB", fontSize: 23, fontWeight: "800" },
+  readout: { alignItems: "center", minWidth: 90 },
+  powerButton: { width: 28, height: 28, borderRadius: 8, backgroundColor: "#733020", alignItems: "center", justifyContent: "center" },
+  powerTrack: { flex: 1, height: 6, borderRadius: 8, backgroundColor: "#29100D", overflow: "hidden" },
+  powerFill: { height: 6, backgroundColor: "#E9B36F" },
+  shoot: { marginTop: 14, height: 44, borderRadius: 12, backgroundColor: "#E5A94F", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#F8D69B" },
+  shootText: { color: "#411B12", fontSize: 13, fontWeight: "900", letterSpacing: 1.4 },
+  disabled: { opacity: 0.4 },
 });

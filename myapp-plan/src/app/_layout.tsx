@@ -1,3 +1,4 @@
+
 import {
   DarkTheme,
   DefaultTheme,
@@ -8,17 +9,16 @@ import {
 import * as SplashScreen from "expo-splash-screen";
 
 import { useEffect } from "react";
-import { useColorScheme } from "react-native";
 
-import { AppThemeProvider } from "@/context/AppThemeContext";
+import { toastConfig } from "@/components/JayToast";
+import { AppThemeProvider, useAppTheme } from "@/context/AppThemeContext";
 
 import Toast from "react-native-toast-message";
 
-// Keep splash screen visible while app initializes
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+function RootNavigation() {
+  const { isDark } = useAppTheme();
 
   useEffect(() => {
     const hideSplash = async () => {
@@ -29,24 +29,22 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <ThemeProvider
-      value={
-        colorScheme === "dark"
-          ? DarkTheme
-          : DefaultTheme
-      }
-    >
-      <AppThemeProvider>
+    <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      />
 
-        <Stack
-          screenOptions={{
-            headerShown: false,
-          }}
-        />
-
-        <Toast />
-
-      </AppThemeProvider>
+      <Toast config={toastConfig} />
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AppThemeProvider>
+      <RootNavigation />
+    </AppThemeProvider>
   );
 }

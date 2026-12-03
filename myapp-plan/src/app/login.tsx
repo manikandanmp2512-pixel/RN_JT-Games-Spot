@@ -701,19 +701,18 @@ export default function LoginScreen() {
                   >
                     <TextInput
                       value={mobilenumber}
-                      onChangeText={(value) =>
-                        setMobilenumber(value.replace(/\D/g, "").slice(0, 15))
-                      }
+                      onChangeText={setMobilenumber}
                       onFocus={() => setMobileFocused(true)}
                       onBlur={() => setMobileFocused(false)}
                       keyboardType="phone-pad"
                       placeholder="Enter mobile number"
                       placeholderTextColor="#78909D"
                       editable={!loading}
+                      autoCapitalize="none"
+                      autoCorrect={false}
                       returnKeyType="next"
                       underlineColorAndroid="transparent"
                       selectionColor="#F4A000"
-                      autoCorrect={false}
                       style={styles.input}
                     />
                   </View>
@@ -747,24 +746,21 @@ export default function LoginScreen() {
                     ]}
                   >
                     <TextInput
-                      ref={passwordInputRef}
-                      value={password}
-                      onChangeText={setPassword}
-                      onPressIn={() => passwordInputRef.current?.focus()}
-                      onFocus={() => setPasswordFocused(true)}
-                      onBlur={() => setPasswordFocused(false)}
-                      showSoftInputOnFocus
-                      placeholder="Enter your password"
+                      value={mobilenumber}
+                      onChangeText={setMobilenumber}
+                      onFocus={() => setMobileFocused(true)}
+                      onBlur={() => setMobileFocused(false)}
+                      keyboardType="phone-pad"
+                      placeholder="Enter mobile number"
                       placeholderTextColor="#78909D"
-                      secureTextEntry={!showPassword}
+                      editable={!loading}
                       autoCapitalize="none"
                       autoCorrect={false}
-                      returnKeyType="done"
-                      onSubmitEditing={handleLogin}
-                      editable={!loading}
+                      returnKeyType="next"
+                      blurOnSubmit={false}
                       underlineColorAndroid="transparent"
                       selectionColor="#F4A000"
-                      style={styles.passwordInput}
+                      style={styles.input}
                     />
 
                     {/* PASSWORD SHOW / HIDE ICON */}
@@ -930,7 +926,7 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 30,
+    // marginTop: 30,
     flex: 1,
     backgroundColor: "#07131D",
   },
@@ -1197,21 +1193,18 @@ const styles = StyleSheet.create({
 
   input: {
     flex: 1,
-    minWidth: 0,
+    width: "100%",
     height: 54,
-    paddingHorizontal: 0,
+    paddingHorizontal: 12,
     paddingVertical: 0,
     color: "#FFFFFF",
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "500",
     backgroundColor: "transparent",
     includeFontPadding: false,
-    paddingLeft: 20,
     borderWidth: 0,
-    borderRadius: 12.7,
-    marginBottom: 0,
-    marginLeft: -10,
-    marginRight: -10,
+    borderRadius: 12,
+    margin: 0,
   },
 
   passwordbx: {

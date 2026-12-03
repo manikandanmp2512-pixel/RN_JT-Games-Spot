@@ -5,20 +5,18 @@ import axios from "axios";
 // API CONFIG
 // -----------------------------------------------------------------------------
 
-const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, "") ||
-  "http://localhost:5000";
+// const API_BASE_URL =
+//   process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, "") ||
+//   "http://192.168.31.214:5000";
 
-// const API_BASE_URL = (
-//   process.env.EXPO_PUBLIC_API_URL?.trim() ||
-//   "https://jaytech-backend-4.onrender.com"
-// ).replace(/\/+$/, "");
+const API_BASE_URL = (
+  process.env.EXPO_PUBLIC_API_URL?.trim() ||
+  "https://jaytech-backend-4.onrender.com"
+).replace(/\/+$/, "");
 
 const API_URL = API_BASE_URL.endsWith("/api")
   ? API_BASE_URL
   : `${API_BASE_URL}/api`;
-
-// console.log("JAYTECH API URL:", API_URL);
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -75,7 +73,7 @@ export const getApiErrorMessage = (error: unknown): string => {
 };
 
 // -----------------------------------------------------------------------------
-// REGISTRATION
+// REGISTRATION — DIRECT CREATE, NO OTP
 // -----------------------------------------------------------------------------
 
 export type RegisterData = {
@@ -102,21 +100,8 @@ export const registerUser = async (data: RegisterData) => {
   return response.data;
 };
 
-// Registration OTP: mobile number in international E.164 format
-export const verifyRegisterOtp = async (data: {
-  mobile: string;
-  otp: string;
-}) => {
-  const response = await api.post("/auth/verify-register-otp", {
-    mobile: data.mobile.trim(),
-    otp: data.otp.trim(),
-  });
-
-  return response.data;
-};
-
 // -----------------------------------------------------------------------------
-// LOGIN — UNCHANGED
+// LOGIN — MOBILE NUMBER + PASSWORD
 // -----------------------------------------------------------------------------
 
 export const loginUser = async (data: {
@@ -132,7 +117,7 @@ export const loginUser = async (data: {
 };
 
 // -----------------------------------------------------------------------------
-// FORGOT PASSWORD — MOBILE OTP
+// FORGOT PASSWORD — MOBILE OTP (KEPT ENABLED)
 // -----------------------------------------------------------------------------
 
 export const sendForgotPasswordOtp = async (data: {

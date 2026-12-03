@@ -2575,9 +2575,6 @@ import {
             <Text style={{ color: "#ffffff", fontSize: 27, fontWeight: "900", marginBottom: 8 }}>
               Online Chess
             </Text>
-            <Text style={{ color: "#a9bdcc", fontSize: 14, lineHeight: 21, marginBottom: 20 }}>
-              Choose your virtual coin reward-sharing mode. Review the entry fee and reward details, then find an opponent.
-            </Text>
 
             <View style={{ backgroundColor: "#102438", borderColor: "#244f65", borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 16 }}>
               <Text style={{ color: "#ffb547", fontSize: 15, fontWeight: "800", marginBottom: 8 }}>
@@ -2607,16 +2604,13 @@ import {
                   ["Entry fee per player", `${selectedModeConfig.entryCoins} virtual coins`],
                   ["Winner receives", `${selectedModeConfig.winnerCoins} virtual coins`],
                   ["Loser receives", `${selectedModeConfig.loserCoins} virtual coins`],
-                  ["Platform share", `${selectedModeConfig.platformCoins} virtual coins`],
+                  // ["Platform share", `${selectedModeConfig.platformCoins} virtual coins`],
                 ].map(([label, value]) => (
                   <View key={label} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: "#24465b" }}>
                     <Text style={{ color: "#d5e2eb", flex: 1, marginRight: 10 }}>{label}</Text>
                     <Text style={{ color: "#ffffff", fontWeight: "800", textAlign: "right" }}>{value}</Text>
                   </View>
                 ))}
-                <Text style={{ color: "#a9bdcc", fontSize: 12, lineHeight: 18, marginTop: 12 }}>
-                  These are virtual coins only, not real money. You will be matched with a player using the same time control and reward mode.
-                </Text>
               </View>
             ) : (
               <Text style={{ color: "#ffcf70", marginTop: 14 }}>
@@ -2764,21 +2758,6 @@ import {
     /* ------------------------------------------------------------------------ */
     /* Which pieces each player captured                                       */
     /* ------------------------------------------------------------------------ */
-
-    /*
-    * capturedByColor.white
-    *
-    * = WHITE pieces captured by BLACK.
-    *
-    * If I am WHITE:
-    *   my captured pieces =
-    *   black pieces captured by me
-    *
-    * Therefore:
-    *
-    * My panel -> pieces of opponent color
-    * Opponent panel -> pieces of my color
-    */
 
     const myCapturedPieces =
       capturedByColor[
@@ -3088,12 +3067,6 @@ import {
           </View>
 
           {/* ================================================================ */}
-          {/* MY CAPTURED PIECES                                               */}
-          {/* ================================================================ */}
-
-          
-
-          {/* ================================================================ */}
           {/* CURRENT PLAYER CARD                                             */}
           {/* ================================================================ */}
 
@@ -3189,12 +3162,19 @@ import {
                 }
                 onPress={openChat}
               >
+                {unreadChatCount > 0 ? (
+                  <View style={styles.chatNotificationBadge}>
+                    <Text style={styles.chatNotificationBadgeText}>
+                      {unreadChatCount > 99 ? "99+" : unreadChatCount}
+                    </Text>
+                  </View>
+                ) : null}
+
                 <Ionicons
                   name="chatbubble-ellipses-outline"
                   size={22}
                   color="#ffffff"
                 />
-
                 <Text
                   style={
                     styles.actionText
@@ -3219,13 +3199,7 @@ import {
                   size={22}
                   color="#ffffff"
                 />
-                {unreadChatCount > 0 ? (
-                  <View style={styles.chatNotificationBadge}>
-                    <Text style={styles.chatNotificationBadgeText}>
-                      {unreadChatCount > 99 ? "99+" : unreadChatCount}
-                    </Text>
-                  </View>
-                ) : null}
+
               </View>
 
               <Text
@@ -3509,7 +3483,7 @@ import {
                               : styles.opponentMessage,
                           ]}
                         >
-                          <Text
+                          {/* <Text
                             style={
                               styles.messageSender
                             }
@@ -3517,9 +3491,9 @@ import {
                             {mine
                               ? "You"
                               : message.fromName}
-                          </Text>
+                          </Text> */}
 
-                          <Text
+                          {/* <Text
                             style={
                               styles.messageSenderId
                             }
@@ -3528,7 +3502,7 @@ import {
                             {
                               message.from
                             }
-                          </Text>
+                          </Text> */}
 
                           <Text
                             style={
@@ -3930,7 +3904,7 @@ import {
 
   const styles = StyleSheet.create({
     container: {
-      marginTop:30,
+      // marginTop:30,
       flex: 1,
       backgroundColor: "#08111f",
     },
@@ -4147,12 +4121,13 @@ import {
     capturedSection: {
       marginHorizontal: 12,
       marginTop: 7,
+      marginRight: -20,
       marginBottom: 4,
       minHeight: 65,
       borderRadius: 14,
-      backgroundColor: "#111f32",
+      // backgroundColor: "#111f32",
       borderWidth: 1,
-      borderColor: "#26374e",
+      // borderColor: "#26374e",
       paddingHorizontal: 10,
       paddingVertical: 7,
     },
@@ -4272,15 +4247,14 @@ import {
 
     chatNotificationBadge: {
       position: "absolute",
-      top: -8,
-      right: -13,
+      top: 1,
+      right: 1,
       minWidth: 18,
       height: 18,
       paddingHorizontal: 4,
       borderRadius: 9,
       backgroundColor: "#F04444",
       borderWidth: 1,
-      borderColor: "#ffffff",
       alignItems: "center",
       justifyContent: "center",
       zIndex: 5,

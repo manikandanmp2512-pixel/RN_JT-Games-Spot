@@ -12,7 +12,8 @@
     },
     "android": {
       "package": "com.jaytech.app",
-      // "usesCleartextTraffic": "true",
+      "usesCleartextTraffic": "true",
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/fave_logo1.png",

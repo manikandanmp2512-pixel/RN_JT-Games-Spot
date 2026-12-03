@@ -1,59 +1,58 @@
-import React, {
+
+import {
   createContext,
   useContext,
+  useMemo,
   useState,
+  type ReactNode,
 } from "react";
+import { useColorScheme } from "react-native";
 
 type AppThemeContextType = {
   isDark: boolean;
-
   toggleTheme: () => void;
+  setDarkMode: (value: boolean) => void;
 };
 
-const AppThemeContext =
-  createContext<
-    AppThemeContextType | undefined
-  >(undefined);
+const AppThemeContext = createContext<
+  AppThemeContextType | undefined
+>(undefined);
 
 export function AppThemeProvider({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
+  const systemScheme = useColorScheme();
 
-  const [
-    isDark,
-    setIsDark,
-  ] = useState(false);
+  const [isDark, setIsDark] = useState(
+    systemScheme === "dark"
+  );
 
-  const toggleTheme = () => {
-
-    setIsDark(
-      (previous) => !previous
-    );
-  };
+  const value = useMemo(
+    () => ({
+      isDark,
+      toggleTheme: () => {
+        setIsDark((previous) => !previous);
+      },
+      setDarkMode: (value: boolean) => {
+        setIsDark(value);
+      },
+    }),
+    [isDark]
+  );
 
   return (
-    <AppThemeContext.Provider
-      value={{
-        isDark,
-        toggleTheme,
-      }}
-    >
+    <AppThemeContext.Provider value={value}>
       {children}
     </AppThemeContext.Provider>
   );
 }
 
 export function useAppTheme() {
-
-  const context =
-    useContext(
-      AppThemeContext
-    );
+  const context = useContext(AppThemeContext);
 
   if (!context) {
-
     throw new Error(
       "useAppTheme must be used inside AppThemeProvider"
     );

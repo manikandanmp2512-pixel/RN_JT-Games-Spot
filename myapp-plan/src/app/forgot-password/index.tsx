@@ -481,7 +481,7 @@ export default function ForgotPasswordScreen() {
 
 const styles = StyleSheet.create({
   root: {
-    marginTop: 30,
+    // marginTop: 30,
     flex: 1,
     overflow: "hidden",
   },

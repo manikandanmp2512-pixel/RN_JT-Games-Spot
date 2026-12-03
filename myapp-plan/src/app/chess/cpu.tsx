@@ -1,6 +1,8 @@
+
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Chess, Move, Square } from "chess.js";
+import type { Move, Square } from "chess.js";
+import { Chess } from "chess.js";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -36,7 +38,7 @@ import { getLoggedInPlayerName } from "@/utils/playerStorage";
 const PIECE_VALUES: Record<string, number> = {
   p: 100,
   n: 320,
-  b: 330,
+  b: 335,
   r: 500,
   q: 900,
   k: 20000,
@@ -64,8 +66,23 @@ type PendingPromotion = {
   to: Square;
 } | null;
 
+type LastMove = {
+  from: Square;
+  to: Square;
+} | null;
+
 /* -------------------------------------------------------------------------- */
-/* CPU MOVE ORDERING                                                           */
+/* DIFFICULTY CONFIGURATION                                                   */
+/* -------------------------------------------------------------------------- */
+
+const CPU_SEARCH_DEPTH: Record<Difficulty, number> = {
+  simple: 1,
+  medium: 2,
+  complex: 4,
+};
+
+/* -------------------------------------------------------------------------- */
+/* MOVE ORDERING                                                              */
 /* -------------------------------------------------------------------------- */
 
 function getMoveOrderScore(move: Move): number {
@@ -75,18 +92,17 @@ function getMoveOrderScore(move: Move): number {
     const capturedValue = PIECE_VALUES[move.captured] || 0;
     const movingValue = PIECE_VALUES[move.piece] || 0;
 
-    // Prefer capturing valuable pieces with cheaper pieces.
     score += 10000 + capturedValue * 10 - movingValue;
   }
 
   if (move.promotion) {
-    score += 8000 + (PIECE_VALUES[move.promotion] || 0);
+    score += 15000 + (PIECE_VALUES[move.promotion] || 0);
   }
 
   if (move.san.includes("#")) {
     score += 50000;
   } else if (move.san.includes("+")) {
-    score += 500;
+    score += 800;
   }
 
   return score;
@@ -100,11 +116,12 @@ function orderMoves(moves: Move[]): Move[] {
 
 /* -------------------------------------------------------------------------- */
 /* POSITION EVALUATION                                                        */
+/* Positive score = White advantage                                           */
+/* Negative score = Black advantage                                           */
 /* -------------------------------------------------------------------------- */
 
 function evaluatePosition(game: Chess): number {
   if (game.isCheckmate()) {
-    // The side that just moved has delivered checkmate.
     return game.turn() === "w" ? -MATE_SCORE : MATE_SCORE;
   }
 
@@ -112,8 +129,17 @@ function evaluatePosition(game: Chess): number {
     return 0;
   }
 
-  let score = 0;
   const board = game.board();
+  let score = 0;
+
+  let whiteMaterial = 0;
+  let blackMaterial = 0;
+
+  let whiteBishops = 0;
+  let blackBishops = 0;
+
+  const whitePawnFiles = Array(8).fill(0) as number[];
+  const blackPawnFiles = Array(8).fill(0) as number[];
 
   for (let row = 0; row < 8; row += 1) {
     for (let col = 0; col < 8; col += 1) {
@@ -121,72 +147,130 @@ function evaluatePosition(game: Chess): number {
 
       if (!piece) continue;
 
-      const colorMultiplier = piece.color === "w" ? 1 : -1;
-      const pieceValue = PIECE_VALUES[piece.type] || 0;
+      const multiplier = piece.color === "w" ? 1 : -1;
+      const value = PIECE_VALUES[piece.type] || 0;
 
-      score += colorMultiplier * pieceValue;
+      score += multiplier * value;
 
-      // Central squares are useful for active pieces.
+      if (piece.color === "w") {
+        whiteMaterial += value;
+      } else {
+        blackMaterial += value;
+      }
+
       const centerDistance =
         Math.abs(3.5 - col) + Math.abs(3.5 - row);
 
       const centerBonus = Math.max(0, 7 - centerDistance * 2);
 
-      if (piece.type === "n" || piece.type === "b") {
-        score += colorMultiplier * centerBonus * 7;
+      /* Central control */
+
+      if (piece.type === "n") {
+        score += multiplier * centerBonus * 10;
+      }
+
+      if (piece.type === "b") {
+        score += multiplier * centerBonus * 7;
       }
 
       if (piece.type === "q") {
-        score += colorMultiplier * centerBonus * 3;
+        score += multiplier * centerBonus * 3;
       }
 
-      // Encourage pawns to advance.
+      /* Pawn advancement and structure */
+
       if (piece.type === "p") {
         const advancement =
           piece.color === "w" ? 6 - row : row - 1;
 
-        score += colorMultiplier * advancement * 7;
+        score += multiplier * advancement * 9;
 
-        // Encourage central pawn control.
         if (col >= 2 && col <= 5) {
-          score += colorMultiplier * 8;
+          score += multiplier * 12;
+        }
+
+        if (piece.color === "w") {
+          whitePawnFiles[col] += 1;
+        } else {
+          blackPawnFiles[col] += 1;
+        }
+
+        if (col === 3 || col === 4) {
+          score += multiplier * 8;
         }
       }
 
-      // Rooks benefit from more active files.
+      /* Rook open-file activity */
+
       if (piece.type === "r") {
-        const fileHasOwnPawn = board.some(
+        const hasOwnPawn = board.some(
           (rank) =>
             rank[col]?.type === "p" &&
             rank[col]?.color === piece.color
         );
 
-        if (!fileHasOwnPawn) {
-          score += colorMultiplier * 15;
+        if (!hasOwnPawn) {
+          score += multiplier * 22;
         }
       }
 
-      // Keep the king safer during the middlegame.
+      /* Bishop pair */
+
+      if (piece.type === "b") {
+        if (piece.color === "w") {
+          whiteBishops += 1;
+        } else {
+          blackBishops += 1;
+        }
+      }
+
+      /* King safety */
+
       if (piece.type === "k") {
-        const nonKingPieces = board
+        const totalNonKingPieces = board
           .flat()
           .filter((p) => p && p.type !== "k").length;
 
-        if (nonKingPieces > 6) {
+        if (totalNonKingPieces > 8) {
           const kingCenterPenalty =
-            Math.max(0, 4 - centerDistance) * 8;
+            Math.max(0, 4 - centerDistance) * 12;
 
-          score -= colorMultiplier * kingCenterPenalty;
+          score -= multiplier * kingCenterPenalty;
+        } else {
+          score += multiplier * centerBonus * 5;
         }
       }
     }
+  }
+
+  if (whiteBishops >= 2) score += 35;
+  if (blackBishops >= 2) score -= 35;
+
+  /* Penalize doubled pawns */
+
+  for (let file = 0; file < 8; file += 1) {
+    if (whitePawnFiles[file] > 1) {
+      score -= (whitePawnFiles[file] - 1) * 15;
+    }
+
+    if (blackPawnFiles[file] > 1) {
+      score += (blackPawnFiles[file] - 1) * 15;
+    }
+  }
+
+  /* Small material-based endgame adjustment */
+
+  const remainingMaterial = whiteMaterial + blackMaterial;
+
+  if (remainingMaterial < 5000) {
+    score += game.turn() === "b" ? -2 : 2;
   }
 
   return score;
 }
 
 /* -------------------------------------------------------------------------- */
-/* MINIMAX + ALPHA-BETA SEARCH                                                 */
+/* MINIMAX WITH ALPHA-BETA PRUNING                                             */
 /* -------------------------------------------------------------------------- */
 
 function minimax(
@@ -277,31 +361,45 @@ function minimax(
 }
 
 /* -------------------------------------------------------------------------- */
-/* DIFFICULTY-SPECIFIC MOVE SELECTION                                          */
+/* SIMPLE CPU                                                                 */
 /* -------------------------------------------------------------------------- */
 
-function chooseSimpleMove(moves: Move[]): Move | null {
-  if (moves.length === 0) return null;
+function chooseSimpleMoveFromPosition(
+  position: Chess,
+  moves: Move[]
+): Move | null {
+  if (!moves.length) return null;
 
-  // Simple level: mostly varied legal moves, with a small preference
-  // for captures, promotions and checks.
-  const weightedMoves = moves.map((move) => ({
-    move,
-    score:
-      getMoveOrderScore(move) * 0.08 +
-      Math.random() * 100,
-  }));
+  const scored = moves.map((move) => {
+    const test = new Chess(position.fen());
 
-  weightedMoves.sort((a, b) => b.score - a.score);
+    test.move({
+      from: move.from,
+      to: move.to,
+      promotion: move.promotion || "q",
+    });
 
-  // Choose among a few candidates so the simple level remains varied.
-  const candidateCount = Math.min(4, weightedMoves.length);
-  const candidates = weightedMoves.slice(0, candidateCount);
+    const positionScore = evaluatePosition(test);
 
-  return candidates[
-    Math.floor(Math.random() * candidates.length)
-  ]?.move || null;
+    return {
+      move,
+      score: positionScore + Math.random() * 140,
+    };
+  });
+
+  // CPU is Black, so lower scores are better.
+  scored.sort((a, b) => a.score - b.score);
+
+  const count = Math.min(5, scored.length);
+
+  return (
+    scored[Math.floor(Math.random() * count)]?.move || null
+  );
 }
+
+/* -------------------------------------------------------------------------- */
+/* MEDIUM AND COMPLEX CPU                                                     */
+/* -------------------------------------------------------------------------- */
 
 function chooseSearchedMove(
   position: Chess,
@@ -313,15 +411,15 @@ function chooseSearchedMove(
     game.moves({ verbose: true }) as Move[]
   );
 
-  if (moves.length === 0) return null;
+  if (!moves.length) return null;
 
   let bestMove: Move | null = null;
   let bestScore = Infinity;
-  let alpha = -Infinity;
-  const beta = Infinity;
 
-  // The CPU plays Black in this screen, so it minimizes
-  // the evaluation score from White's perspective.
+  // Root search is minimizing because CPU plays Black.
+  let beta = Infinity;
+  const alpha = -Infinity;
+
   for (const move of moves) {
     game.move({
       from: move.from,
@@ -338,19 +436,22 @@ function chooseSearchedMove(
 
     game.undo();
 
-    // Small random tie-breaker prevents identical play every game.
-    const adjustedScore = score + Math.random() * 0.15;
+    const adjustedScore = score + Math.random() * 0.1;
 
     if (adjustedScore < bestScore) {
       bestScore = adjustedScore;
       bestMove = move;
     }
 
-    alpha = Math.max(alpha, bestScore);
+    beta = Math.min(beta, bestScore);
   }
 
   return bestMove;
 }
+
+/* -------------------------------------------------------------------------- */
+/* CPU MOVE SELECTOR                                                           */
+/* -------------------------------------------------------------------------- */
 
 function chooseCpuMove(
   position: Chess,
@@ -360,19 +461,15 @@ function chooseCpuMove(
     verbose: true,
   }) as Move[];
 
-  if (moves.length === 0) return null;
+  if (!moves.length) return null;
 
   if (difficulty === "simple") {
-    return chooseSimpleMove(moves);
+    return chooseSimpleMoveFromPosition(position, moves);
   }
 
-  if (difficulty === "medium") {
-    // CPU move + opponent response.
-    return chooseSearchedMove(position, 2);
-  }
+  const depth = CPU_SEARCH_DEPTH[difficulty];
 
-  // Complex: CPU move, opponent response, and another CPU search ply.
-  return chooseSearchedMove(position, 3);
+  return chooseSearchedMove(position, depth);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -406,11 +503,13 @@ export default function ChessCpuScreen() {
   const [selected, setSelected] = useState<Square | null>(null);
   const [thinking, setThinking] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
+
   const [pendingPromotion, setPendingPromotion] =
     useState<PendingPromotion>(null);
-  const [lastMove, setLastMove] = useState<string | null>(null);
 
-  // Shared chess settings are used here.
+  // Store the exact squares of the previous move for ChessBoard highlights.
+  const [lastMove, setLastMove] = useState<LastMove>(null);
+
   const { settings, toggle } = useChessSettings();
 
   const [difficulty, setDifficulty] = useState<Difficulty>(
@@ -525,7 +624,6 @@ export default function ChessCpuScreen() {
           return;
         }
 
-        // Compatibility with older route parameters.
         const legacyThemes: Record<string, BoardImageTheme> = {
           wood: "images_1",
           marble: "images_2",
@@ -572,7 +670,13 @@ export default function ChessCpuScreen() {
 
       const commit = () => {
         setGame(next);
-        setLastMove(`${result.from} → ${result.to}`);
+
+        // Save both squares so ChessBoard can highlight them.
+        setLastMove({
+          from: result.from,
+          to: result.to,
+        });
+
         setSelected(null);
         setPendingPromotion(null);
 
@@ -712,10 +816,10 @@ export default function ChessCpuScreen() {
 
     const delay =
       difficulty === "simple"
-        ? 350
+        ? 450
         : difficulty === "medium"
-        ? 700
-        : 1000;
+        ? 800
+        : 1200;
 
     const timer = setTimeout(() => {
       if (!active) return;
@@ -745,9 +849,17 @@ export default function ChessCpuScreen() {
           if (!active) return;
 
           setGame(cpu);
-          setLastMove(`${result.from} → ${result.to}`);
+
+          // Save CPU move squares for the same board highlight.
+          setLastMove({
+            from: result.from,
+            to: result.to,
+          });
+
           setSelected(null);
+
           playChessMoveSound(settings.sound);
+
           setThinking(false);
         };
 
@@ -777,6 +889,7 @@ export default function ChessCpuScreen() {
   /* MOVE HELP                                                                */
   /* ------------------------------------------------------------------------ */
 
+  // Keep the text list as well as the visual move-help dots on the board.
   const legalHelp =
     selected && settings.showMoveHelp
       ? game
@@ -799,7 +912,9 @@ export default function ChessCpuScreen() {
     : thinking
     ? difficulty === "complex"
       ? "CPU calculating..."
-      : "CPU thinking..."
+      : difficulty === "medium"
+      ? "CPU thinking..."
+      : "CPU choosing a move..."
     : game.inCheck()
     ? "Check! Your turn"
     : game.turn() === "w"
@@ -878,9 +993,16 @@ export default function ChessCpuScreen() {
         theme={boardTheme}
         orientation="white"
         pieceSet={pieceSet}
+
+        // Highlight the from/to squares of the previous move.
+        lastMove={lastMove}
+        showLastMove={settings.showLastMove}
+
+        // Show legal destination dots for the selected piece.
+        showMoveHelp={settings.showMoveHelp}
       />
 
-      {settings.showLastMove && lastMove ? (
+      {/* {settings.showLastMove && lastMove ? (
         <View style={styles.lastMove}>
           <Ionicons
             name="scan-outline"
@@ -889,10 +1011,10 @@ export default function ChessCpuScreen() {
           />
 
           <Text style={styles.lastMoveText}>
-            Last move: {lastMove}
+            Last move: {lastMove.from} → {lastMove.to}
           </Text>
         </View>
-      ) : null}
+      ) : null} */}
 
       {settings.showMoveHelp && legalHelp ? (
         <Text style={styles.helpText}>
@@ -997,7 +1119,6 @@ export default function ChessCpuScreen() {
 
 const styles = StyleSheet.create({
   safe: {
-    marginTop: 30,
     flex: 1,
     alignItems: "center",
     paddingTop: 46,

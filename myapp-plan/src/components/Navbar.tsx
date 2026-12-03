@@ -200,9 +200,11 @@ export default function Navbar() {
                     ]}
                   >
                     {userName}
-                    <View style={styles.statusDot} />
-                    <Text style={styles.statusText}>ONLINE</Text>
                   </Text>
+                  <View style={styles.onlinePill}>
+                    <Text style={styles.onlinePillIcon}>●</Text>
+                    <Text style={styles.onlinePillText}> Online</Text>
+                  </View>
                 </View>
               ) : (
                 <Text
@@ -241,7 +243,7 @@ export default function Navbar() {
 
           <View style={styles.rightSection}>
             {/* Theme toggle */}
-            <Pressable
+            {/* <Pressable
               onPress={toggleTheme}
               accessibilityRole="button"
               accessibilityLabel={
@@ -265,7 +267,7 @@ export default function Navbar() {
                 size={isMobile ? 20 : 25}
                 color={isDark ? "#FFD166" : "#BBD5FF"}
               />
-            </Pressable>
+            </Pressable> */}
 
             {/* Login / Logout */}
             <Pressable
@@ -314,7 +316,6 @@ const styles = StyleSheet.create({
   wrapper: {
     width: "100%",
     paddingTop: 10,
-    paddingBottom: 9,
   },
 
   borderGradient: {
@@ -433,7 +434,7 @@ const styles = StyleSheet.create({
   },
 
   statusDot: {
-    marginLeft: 10,
+    marginLeft: 15,
     width: 7,
     height: 7,
     borderRadius: 4,
@@ -446,5 +447,27 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     color: "#B8D7FF",
     letterSpacing: 0.5,
+  },
+  onlinePill: {
+    flexDirection: "row",
+    maxWidth: 80,
+    marginLeft: 5,
+    // marginTop: 10,
+    gap: 8,
+    backgroundColor: "rgba(0,229,160,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(0,229,160,0.25)",
+    borderRadius: 20,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  onlinePillIcon: {
+    color: "#00E5A0",
+    fontSize: 9,
+  },
+  onlinePillText: {
+    color: "#DCE7FF",
+    fontSize: 10,
+    fontWeight: "800",
   },
 });

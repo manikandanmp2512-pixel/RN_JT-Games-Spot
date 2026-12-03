@@ -563,7 +563,9 @@ export default function ChessHome() {
           style={styles.navItem}
         >
           <View style={styles.navIconBox}>
-            <Text style={styles.navIcon}><Ionicons name="person-circle-outline" size={26} /></Text>
+            <Text style={styles.navIcon}>
+              <Ionicons name="person-circle-outline" size={26} />
+            </Text>
           </View>
           <Text style={styles.navLabel}>Profile</Text>
         </Pressable>
@@ -585,10 +587,6 @@ export default function ChessHome() {
 
   const renderPlay = () => (
     <>
-      <View style={styles.onlinePill}>
-        <Text style={styles.onlinePillIcon}>●</Text>
-        <Text style={styles.onlinePillText}>{onlineCount} online</Text>
-      </View>
       {/* <View style={styles.heroCard}>
         <View style={styles.heroGlowOne} />
         <View style={styles.heroGlowTwo} />
@@ -625,7 +623,6 @@ export default function ChessHome() {
             Play against someone at the same time control
           </Text>
         </View>
-        <Text style={styles.sectionAccent}>01 / PLAY</Text>
       </View> */}
 
       <View style={styles.modePanel}>
@@ -675,7 +672,6 @@ export default function ChessHome() {
             Different ways to sharpen your game
           </Text>
         </View>
-        <Text style={styles.sectionAccent}>02 / DISCOVER</Text>
       </View>
 
       <View style={styles.morePanel}>
@@ -797,12 +793,16 @@ export default function ChessHome() {
 
       <View style={styles.statsRow}>
         <View style={styles.statCard}>
-          <Text style={styles.statIcon}>👥   <Text style={styles.statValue}>{friends.length}</Text></Text>
+          <Text style={styles.statIcon}>
+            👥 <Text style={styles.statValue}>{friends.length}</Text>
+          </Text>
           <Text style={styles.statCaption}>FRIENDS</Text>
         </View>
 
         <View style={styles.statCard}>
-          <Text style={styles.statIcon}>♙+   <Text style={styles.statValue}>{requests.length}</Text></Text>
+          <Text style={styles.statIcon}>
+            ♙+ <Text style={styles.statValue}>{requests.length}</Text>
+          </Text>
           <Text style={styles.statCaption}>REQUESTS</Text>
         </View>
       </View>
@@ -1030,6 +1030,10 @@ export default function ChessHome() {
           >
             <Text style={styles.settingsIcon}>⚙</Text>
           </Pressable>
+          <View style={styles.onlinePill}>
+            <Text style={styles.onlinePillIcon}>●</Text>
+            <Text style={styles.onlinePillText}>{onlineCount} Online</Text>
+          </View>
         </View>
 
         <ScrollView
@@ -1080,7 +1084,7 @@ export default function ChessHome() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    marginTop: 30,
+    // marginTop: 30,
     backgroundColor: C.background,
   },
   container: {
@@ -1177,13 +1181,15 @@ const styles = StyleSheet.create({
   onlinePill: {
     flexDirection: "row",
     maxWidth: 80,
-    marginLeft: 280,
+    marginLeft: 300,
     marginTop: -20,
-    gap: 6,
-    backgroundColor: "#1A2B3F",
+    gap: 8,
+    backgroundColor: "rgba(0,229,160,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(0,229,160,0.25)",
     borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
   },
   onlinePillIcon: {
     color: C.green,
@@ -1270,12 +1276,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
     lineHeight: 15,
     flexShrink: 1,
-  },
-  sectionAccent: {
-    color: C.purple,
-    fontSize: 8,
-    fontWeight: "900",
-    letterSpacing: 0.7,
   },
   modePanel: {
     backgroundColor: C.panel,

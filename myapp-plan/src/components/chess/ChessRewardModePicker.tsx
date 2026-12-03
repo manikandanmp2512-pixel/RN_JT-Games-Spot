@@ -134,7 +134,7 @@ export default function ChessRewardModePicker({
               <Text style={styles.entry}>
                 {mode.entryCoins === 0
                   ? "Free to play"
-                  : `${mode.entryCoins} virtual coins`}
+                  : `${mode.entryCoins} Entry Fees`}
               </Text>
 
               <View style={styles.divider} />
@@ -145,11 +145,11 @@ export default function ChessRewardModePicker({
                 {mode.winnerCoins} coins
               </Text>
 
-              <Text style={styles.rewardLabel}>Other player</Text>
+              {/* <Text style={styles.rewardLabel}>Other player</Text>
 
               <Text style={styles.otherReward}>
                 {mode.loserCoins} coins
-              </Text>
+              </Text> */}
 
               {selected && (
                 <Text style={styles.selectedText}>Selected</Text>

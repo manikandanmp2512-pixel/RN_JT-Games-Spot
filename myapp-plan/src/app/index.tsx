@@ -8,11 +8,10 @@ import {
   Animated,
   Easing,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   useWindowDimensions,
-  View,
+  View
 } from "react-native";
 
 import Navbar from "@/components/Navbar";
@@ -322,10 +321,10 @@ export default function Index() {
   if (checkingLogin) {
     return (
       <View style={styles.root}>
-        <StatusBar
+        {/* <StatusBar
           barStyle="light-content"
           backgroundColor={background}
-        />
+        /> */}
 
         <View pointerEvents="none" style={styles.backgroundEffects}>
           <Animated.View
@@ -417,10 +416,10 @@ export default function Index() {
 
   return (
     <View style={styles.root}>
-      <StatusBar
+      {/* <StatusBar
         barStyle={isDark ? "light-content" : "light-content"}
         backgroundColor={background}
-      />
+      /> */}
 
       {/* =====================================================
           ANIMATED BACKGROUND
@@ -549,7 +548,7 @@ export default function Index() {
                     </Text>
                   </View>
 
-                  <View style={styles.brandStatus}>
+                  {/* <View style={styles.brandStatus}>
                     <Animated.View
                       style={[
                         styles.liveDot,
@@ -560,7 +559,7 @@ export default function Index() {
                       ]}
                     />
                     <Text style={styles.onlineText}>ONLINE</Text>
-                  </View>
+                  </View> */}
                 </View>
 
                 {/* =================================================
@@ -570,12 +569,7 @@ export default function Index() {
                 <View style={styles.heroContent}>
                   <View style={styles.eyebrowContainer}>
                     <View style={styles.eyebrowLine} />
-                    <Text style={styles.eyebrow}>
-                      CONNECT • PLAY • COMPLETE
-                    </Text>
-                    <View style={styles.eyebrowLine} />
                   </View>
-
                   <Animated.View
                     style={{
                       transform: [{ scale: iconScale }],
@@ -585,11 +579,17 @@ export default function Index() {
                       colors={["#FFD166", "#F4A000", "#E58A00"]}
                       style={styles.mainGameIcon}
                     >
-                      <MaterialCommunityIcons
+                      {/* <MaterialCommunityIcons
                         name="gamepad-variant"
                         size={isSmall ? 37 : 46}
                         color="#071E2B"
-                      />
+                      /> */}
+                    <LinearGradient
+                        colors={["#021553", "#059ab8", "#210165"]}
+                        style={styles.brandIcon}
+                      >
+                        <Ionicons name="game-controller" size={45} color="#FFFFFF" />
+                      </LinearGradient>
                     </LinearGradient>
                   </Animated.View>
 
@@ -600,10 +600,10 @@ export default function Index() {
                       styles.jayTechTitle,
                       {
                         fontSize: isSmall
-                          ? 43
+                          ? 33
                           : width >= 800
-                            ? 76
-                            : 62,
+                            ? 46
+                            : 35,
                         color: animatedTitleColor,
                       },
                     ]}
@@ -782,9 +782,9 @@ export default function Index() {
                   />
 
                   <Text style={styles.communityText}>
-                    YOUR GAME.{" "}
+                    YOUR GAME {" "}
                     <Text style={styles.communityHighlight}>
-                      YOUR COMMUNITY.
+                      YOUR COMMUNITY
                     </Text>
                   </Text>
 
@@ -853,7 +853,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#071E2B",
     overflow: "hidden",
-    marginTop: 30,
+    // marginTop: 10,
   },
 
   // ===========================================================
@@ -1079,14 +1079,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(98,220,224,0.35)",
   },
 
-  eyebrow: {
-    color: "#62DCE0",
-    fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 1.6,
-    textAlign: "center",
-  },
-
   mainGameIcon: {
     width: 76,
     height: 76,
@@ -1113,8 +1105,8 @@ const styles = StyleSheet.create({
   },
 
   gamesSpotTitle: {
-    color: "#F4A000",
-    fontSize: 32,
+    color: "white",
+    fontSize: 22,
     fontWeight: "900",
     letterSpacing: 2,
     textAlign: "center",
@@ -1134,6 +1126,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "stretch",
     justifyContent: "center",
+    marginTop: 30,
   },
 
   featureWrapper: {
@@ -1373,5 +1366,12 @@ const styles = StyleSheet.create({
     width: "82%",
     height: "100%",
     borderRadius: 6,
+  },
+  brandIcon: {
+    width: 68,
+    height: 68,
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

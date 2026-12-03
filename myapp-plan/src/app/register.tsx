@@ -28,7 +28,7 @@ import {
 } from "libphonenumber-js";
 
 import { showError, showSuccess } from "@/components/JayToast";
-import { registerUser, verifyRegisterOtp } from "@/services/authApi";
+import { registerUser } from "@/services/authApi";
 
 const FNAME_REGEX = /^[A-Za-z]{2,30}$/;
 const LNAME_REGEX = /^[A-Za-z]{1,30}$/;
@@ -79,9 +79,6 @@ export default function Register() {
 
   const [selectedCountry, setSelectedCountry] = useState<CountryCode>("IN");
   const [loading, setLoading] = useState(false);
-  const [otpLoading, setOtpLoading] = useState(false);
-  const [otpModalVisible, setOtpModalVisible] = useState(false);
-  const [mobileOtp, setMobileOtp] = useState("");
   const [countryPickerVisible, setCountryPickerVisible] = useState(false);
   const [countrySearch, setCountrySearch] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -125,7 +122,8 @@ export default function Register() {
   const brandColorProgress = useRef(new Animated.Value(0)).current;
   const gradientPulse = useRef(new Animated.Value(0)).current;
 
-  // Modal entrance animation.
+
+  // Country picker modal entrance animation.
   const modalFade = useRef(new Animated.Value(0)).current;
   const modalScale = useRef(new Animated.Value(0.94)).current;
 
@@ -428,11 +426,9 @@ export default function Register() {
     gradientPulse,
   ]);
 
-  // Animate country and OTP modal appearance.
+  // Animate the country picker appearance.
   useEffect(() => {
-    const visible = countryPickerVisible || otpModalVisible;
-
-    if (visible) {
+    if (countryPickerVisible) {
       modalFade.setValue(0);
       modalScale.setValue(0.94);
 
@@ -451,7 +447,7 @@ export default function Register() {
         }),
       ]).start();
     }
-  }, [countryPickerVisible, otpModalVisible, modalFade, modalScale]);
+  }, [countryPickerVisible, modalFade, modalScale]);
 
   const getValidatedPhone = () => {
     const phone = parsePhoneNumberFromString(
@@ -527,7 +523,7 @@ export default function Register() {
   };
 
   const submit = async () => {
-    if (loading || otpLoading || !validateForm()) return;
+    if (loading || !validateForm()) return;
 
     const phone = getValidatedPhone();
     if (!phone) return;
@@ -545,67 +541,13 @@ export default function Register() {
         confirmPassword: form.confirmPassword,
       });
 
-      if (!result?.success || result.phoneOtpSent !== true) {
-        showError(
-          "Registration Failed",
-          result?.message || "Unable to send mobile SMS OTP."
-        );
-        return;
-      }
-
-      setMobileOtp("");
-
-      showSuccess(
-        "Mobile OTP Sent",
-        `A verification code has been sent to ${phone.number}.`
-      );
-
-      setOtpModalVisible(true);
-    } catch (error: any) {
-      console.error("REGISTER ERROR:", error?.response?.data || error);
-
-      showError(
-        "Registration Failed",
-        error?.response?.data?.message ||
-          error?.message ||
-          "Unable to start registration."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleFinalRegister = async () => {
-    if (otpLoading) return;
-
-    const otp = mobileOtp.trim();
-
-    if (!/^\d{6}$/.test(otp)) {
-      showError(
-        "Invalid OTP",
-        "Please enter the 6-digit OTP sent to your mobile."
-      );
-      return;
-    }
-
-    try {
-      setOtpLoading(true);
-
-      const result = await verifyRegisterOtp({
-        mobile: getValidatedPhone()?.number || "",
-        otp,
-      });
-
       if (!result?.success) {
         showError(
-          "OTP Verification Failed",
-          result?.message || "Please check your mobile SMS OTP."
+          "Registration Failed",
+          result?.message || "Unable to create your Jay Tech account."
         );
         return;
       }
-
-      setOtpModalVisible(false);
-      setMobileOtp("");
 
       showSuccess(
         "Registration Successful",
@@ -614,19 +556,16 @@ export default function Register() {
 
       setTimeout(() => router.replace("/login"), 700);
     } catch (error: any) {
-      console.error(
-        "FINAL REGISTRATION ERROR:",
-        error?.response?.data || error
-      );
+      console.error("REGISTER ERROR:", error?.response?.data || error);
 
       showError(
-        "Verification Failed",
+        "Registration Failed",
         error?.response?.data?.message ||
           error?.message ||
-          "Unable to verify mobile OTP."
+          "Unable to create your account. Please try again."
       );
     } finally {
-      setOtpLoading(false);
+      setLoading(false);
     }
   };
 
@@ -658,16 +597,17 @@ export default function Register() {
   return (
     <KeyboardAvoidingView
       style={styles.safe}
-      behavior={Platform.OS === "ios" ? "padding" : undefined }
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={0}
     >
       <StatusBar barStyle="light-content" backgroundColor="#07131D" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="always"
-        keyboardDismissMode="none"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
         showsVerticalScrollIndicator={false}
+        automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
       >
         {/* ANIMATED BACKGROUND */}
         <View pointerEvents="none" style={styles.backgroundDecor}>
@@ -885,7 +825,7 @@ export default function Register() {
                     placeholder="First name"
                     placeholderTextColor="#7894A2"
                     autoCapitalize="words"
-                    editable={!loading && !otpLoading}
+                    editable={!loading}
                     style={[
                       styles.input,
                       styles.half,
@@ -906,7 +846,7 @@ export default function Register() {
                     placeholder="Last name"
                     placeholderTextColor="#7894A2"
                     autoCapitalize="words"
-                    editable={!loading && !otpLoading}
+                    editable={!loading}
                     style={[
                       styles.input,
                       styles.half,
@@ -934,7 +874,7 @@ export default function Register() {
                   autoCapitalize="none"
                   autoCorrect={false}
                   textContentType="emailAddress"
-                  editable={!loading && !otpLoading}
+                  editable={!loading}
                   style={[
                     styles.input,
                     focusedField === "email" && styles.inputFocused,
@@ -952,7 +892,7 @@ export default function Register() {
                 <View style={styles.row}>
                   <Pressable
                     onPress={() => setCountryPickerVisible(true)}
-                    disabled={loading || otpLoading}
+                    disabled={loading}
                     style={[styles.input, styles.code, styles.countryButton]}
                   >
                     <Text style={styles.countryButtonText}>
@@ -970,7 +910,7 @@ export default function Register() {
                     keyboardType="phone-pad"
                     placeholder="Mobile number"
                     placeholderTextColor="#7894A2"
-                    editable={!loading && !otpLoading}
+                    editable={!loading}
                     style={[
                       styles.input,
                       styles.mobile,
@@ -1016,7 +956,7 @@ export default function Register() {
                     textContentType="none"
                     importantForAutofill="no"
                     selectTextOnFocus={false}
-                    editable={!loading && !otpLoading}
+                    editable={!loading}
                     underlineColorAndroid="transparent"
                   />
 
@@ -1024,12 +964,12 @@ export default function Register() {
                     style={styles.showButton}
                     onPress={() => setShowPassword((previous) => !previous)}
                     hitSlop={6}
-                    disabled={loading || otpLoading}
+                    disabled={loading}
                   >
                     <Feather
                       name={showPassword ? "eye-off" : "eye"}
                       size={20}
-                      color="#F4A000"
+                      color={showPassword ? "#62DCE0" : "#F4A000"}
                     />
                   </Pressable>
                 </View>
@@ -1058,7 +998,7 @@ export default function Register() {
                     selectTextOnFocus={false}
                     placeholder="Confirm password"
                     placeholderTextColor="#7894A2"
-                    editable={!loading && !otpLoading}
+                    editable={!loading}
                     underlineColorAndroid="transparent"
                     style={styles.passwordInput}
                   />
@@ -1068,7 +1008,7 @@ export default function Register() {
                     onPress={() =>
                       setShowConfirmPassword((current) => !current)
                     }
-                    disabled={loading || otpLoading}
+                    disabled={loading}
                     hitSlop={6}
                   >
                     <Feather
@@ -1097,12 +1037,12 @@ export default function Register() {
                 ]}
               >
                 <Pressable
-                  disabled={loading || otpLoading}
+                  disabled={loading}
                   onPress={submit}
                   style={({ pressed }) => [
                     styles.buttonPressable,
                     pressed && styles.pressed,
-                    (loading || otpLoading) && styles.disabled,
+                    loading && styles.disabled,
                   ]}
                 >
                   <LinearGradient
@@ -1141,7 +1081,7 @@ export default function Register() {
 
                 <Pressable
                   onPress={() => router.replace("/login")}
-                  disabled={loading || otpLoading}
+                  disabled={loading}
                 >
                   <Text style={styles.loginLink}>Sign in</Text>
                 </Pressable>
@@ -1216,93 +1156,6 @@ export default function Register() {
           </View>
         </Modal>
 
-        {/* MOBILE SMS OTP MODAL */}
-        <Modal
-          visible={otpModalVisible}
-          transparent
-          animationType="none"
-          onRequestClose={() => {
-            if (!otpLoading) setOtpModalVisible(false);
-          }}
-        >
-          <View style={styles.modalOverlay}>
-            <Animated.View
-              style={[
-                styles.otpModal,
-                {
-                  opacity: modalFade,
-                  transform: [{ scale: modalScale }],
-                },
-              ]}
-            >
-              <LinearGradient
-                colors={["#FFE0A0", "#F4A000"]}
-                style={styles.otpIcon}
-              >
-                <Feather name="smartphone" size={27} color="#071E2B" />
-              </LinearGradient>
-
-              <Text style={styles.modalTitle}>Verify your Mobile</Text>
-
-              <Text style={styles.otpDescription}>
-                Enter the six-digit code sent to
-              </Text>
-
-              <Text style={styles.otpEmail}>
-                {`${form.countryCode}${form.mobilenumber}`}
-              </Text>
-
-              <TextInput
-                value={mobileOtp}
-                onChangeText={(v) =>
-                  setMobileOtp(v.replace(/\D/g, "").slice(0, 6))
-                }
-                placeholder="000000"
-                placeholderTextColor="#7894A2"
-                keyboardType="number-pad"
-                maxLength={6}
-                textContentType="oneTimeCode"
-                style={styles.otpInput}
-              />
-
-              <Pressable
-                disabled={otpLoading}
-                onPress={handleFinalRegister}
-                style={({ pressed }) => [
-                  styles.buttonPressable,
-                  pressed && styles.pressed,
-                  otpLoading && styles.disabled,
-                ]}
-              >
-                <LinearGradient
-                  colors={["#FFE0A0", "#F4A000", "#D88900"]}
-                  style={styles.button}
-                >
-                  {otpLoading ? (
-                    <ActivityIndicator color="#071E2B" />
-                  ) : (
-                    <Text style={styles.buttonText}>VERIFY & REGISTER</Text>
-                  )}
-                </LinearGradient>
-              </Pressable>
-
-              <Pressable
-                disabled={otpLoading}
-                onPress={() => {
-                  setOtpModalVisible(false);
-                  setMobileOtp("");
-                }}
-                style={styles.cancelButton}
-              >
-                <Text style={styles.cancelText}>Cancel</Text>
-              </Pressable>
-
-              <Text style={styles.expiry}>
-                OTP expires in 10 minutes.
-              </Text>
-            </Animated.View>
-          </View>
-        </Modal>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -1310,20 +1163,18 @@ export default function Register() {
 
 const styles = StyleSheet.create({
   safe: {
-    marginTop: 30,
+    // marginTop: 30,
     flex: 1,
     backgroundColor: "#07131D",
   },
 
   scrollContent: {
     flexGrow: 1,
-    justifyContent: "center",
+    justifyContent: "flex-start",
     paddingHorizontal: 20,
     paddingTop: 34,
-    paddingBottom: 30,
-    overflow: "hidden",
+    paddingBottom: 40,
   },
-
   backgroundDecor: {
     position: "absolute",
     top: 0,
@@ -1742,53 +1593,10 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
 
-  otpModal: {
-    backgroundColor: "#102F40",
-    borderRadius: 25,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: "#31566A",
-  },
 
-  otpIcon: {
-    width: 58,
-    height: 58,
-    borderRadius: 20,
-    alignSelf: "center",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 17,
-  },
 
-  otpDescription: {
-    color: "#9DB5C0",
-    textAlign: "center",
-    fontSize: 13,
-    marginTop: 5,
-  },
 
-  otpEmail: {
-    color: "#F4A000",
-    fontSize: 14,
-    fontWeight: "900",
-    textAlign: "center",
-    marginTop: 8,
-    marginBottom: 15,
-  },
 
-  otpInput: {
-    height: 60,
-    backgroundColor: "#17394B",
-    borderWidth: 1,
-    borderColor: "#31566A",
-    borderRadius: 15,
-    color: "#FFFFFF",
-    textAlign: "center",
-    fontSize: 24,
-    fontWeight: "900",
-    letterSpacing: 9,
-    marginBottom: 12,
-  },
 
   cancelButton: {
     padding: 13,

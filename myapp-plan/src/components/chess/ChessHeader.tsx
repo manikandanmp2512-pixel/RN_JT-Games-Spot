@@ -1,14 +1,10 @@
-
 import { showError, showSuccess } from "@/components/JayToast";
 import { uploadProfilePhoto } from "@/services/chessApi";
 import { countryCodeToFlag } from "@/utils/chessUtils";
-
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
-
 import { useEffect, useState } from "react";
-
 import {
   Image,
   Modal,
@@ -16,7 +12,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  View,
+  View
 } from "react-native";
 
 type Props = {
@@ -35,6 +31,21 @@ const RANDOM_AVATARS = [
   "🦄",
   "🐨",
 ];
+
+const C = {
+  background: "#080D1B",
+  panel: "#111A2D",
+  panelAlt: "#17223A",
+  border: "#263654",
+  text: "#F5F7FF",
+  muted: "#9AA8C4",
+  cyan: "#50E5FF",
+  blue: "#526CFF",
+  purple: "#A47BFF",
+  gold: "#FFBF5E",
+  green: "#49E5A5",
+  red: "#FF6B83",
+};
 
 const AVATAR_SIZE = 70;
 
@@ -232,26 +243,25 @@ export default function ChessHeader({
             <Text style={styles.avatarEmoji}>{avatar}</Text>
           )}
 
+
           <View style={styles.camera}>
             <Ionicons name="camera" size={11} color="#071E2B" />
           </View>
         </Pressable>
-
+          <Text style={styles.flag}>{flag}</Text>
         <View style={styles.info}>
           <Text numberOfLines={1} style={styles.name}>
             {name}
           </Text>
 
           <View style={styles.meta}>
-            <Text style={styles.flag}>{flag}</Text>
-
             <Pressable
               onPress={onStatsPress}
               style={styles.statItem}
               accessibilityRole="button"
               accessibilityLabel={`Rating ${winningPoints} points`}
             >
-              <Ionicons name="trophy" size={13} color="#F4A000" />
+              <Ionicons name="trophy" size={16} color="#F4A000" />
               <Text style={styles.rating}>{winningPoints}</Text>
             </Pressable>
 
@@ -451,6 +461,9 @@ const styles = StyleSheet.create({
 
   flag: {
     fontSize: 16,
+    marginLeft: -18,
+    marginTop: 33,
+    zIndex: 1,
   },
 
   statItem: {
@@ -460,18 +473,19 @@ const styles = StyleSheet.create({
   },
 
   rating: {
-    color: "#F4A000",
-    fontSize: 12,
+    color: "white",
+    fontSize: 13,
     fontWeight: "900",
   },
 
   gemIcon: {
-    fontSize: 12,
+    fontSize: 15,
+    marginLeft: 10,
   },
 
   gems: {
-    color: "#AFC5CF",
-    fontSize: 11,
+    color: "white",
+    fontSize: 13,
     fontWeight: "800",
   },
 

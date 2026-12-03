@@ -1,3 +1,4 @@
+
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -21,7 +22,6 @@ type ChessGameResultModalProps = {
   playerRating?: RatingChangeInfo | null;
   opponentRating?: RatingChangeInfo | null;
   visible: boolean;
-
   winner: "white" | "black" | "draw";
   resultMessage?: string;
 
@@ -94,7 +94,6 @@ export default function ChessGameResultModal({
 
   const isDraw = winner === "draw";
   const didWin = !isDraw && winner === myColor;
-  const didLose = !isDraw && !didWin;
 
   const title = isDraw
     ? "Game Drawn"
@@ -140,12 +139,18 @@ export default function ChessGameResultModal({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
-            <Text style={styles.kicker}>JAYTECH CHESS • GAME RESULT</Text>
+            <Text style={styles.kicker}>
+              JAYTECH CHESS • GAME RESULT
+            </Text>
 
             <Text
               style={[
                 styles.title,
-                isDraw ? styles.drawText : didWin ? styles.winText : styles.lossText,
+                isDraw
+                  ? styles.drawText
+                  : didWin
+                    ? styles.winText
+                    : styles.lossText,
               ]}
             >
               {title}
@@ -159,20 +164,31 @@ export default function ChessGameResultModal({
                 avatar={playerAvatar}
                 flag={playerFlag}
                 outcome={isDraw ? "DRAW" : didWin ? "WINNER" : "LOSER"}
-                outcomeStyle={isDraw ? styles.drawText : didWin ? styles.winText : styles.lossText}
+                outcomeStyle={
+                  isDraw
+                    ? styles.drawText
+                    : didWin
+                      ? styles.winText
+                      : styles.lossText
+                }
               />
 
               <View style={styles.pointsBox}>
                 <Text
                   style={[
                     styles.pointsValue,
-                    displayedPoints >= 0 ? styles.winText : styles.lossText,
+                    displayedPoints >= 0
+                      ? styles.winText
+                      : styles.lossText,
                   ]}
                 >
                   {displayedPoints > 0 ? "+" : ""}
                   {safeNumber(displayedPoints).toFixed(1)}
                 </Text>
-                <Text style={styles.pointsCaption}>result points</Text>
+
+                <Text style={styles.pointsCaption}>
+                  result points
+                </Text>
               </View>
 
               <PlayerSummary
@@ -180,24 +196,25 @@ export default function ChessGameResultModal({
                 avatar={opponentAvatar}
                 flag={opponentFlag}
                 outcome={isDraw ? "DRAW" : didWin ? "LOSER" : "WINNER"}
-                outcomeStyle={isDraw ? styles.drawText : didWin ? styles.lossText : styles.winText}
+                outcomeStyle={
+                  isDraw
+                    ? styles.drawText
+                    : didWin
+                      ? styles.lossText
+                      : styles.winText
+                }
               />
             </View>
 
-            <Text style={styles.sectionTitle}>Rating changes</Text>
-
+            {/* Rating cards - no player names */}
             <View style={styles.ratingRow}>
-              <RatingCard
-                name={playerName || "You"}
-                rating={playerRating}
-              />
-              <RatingCard
-                name={opponentName || "Opponent"}
-                rating={opponentRating}
-              />
+              <RatingCard rating={playerRating} />
+              <RatingCard rating={opponentRating} />
             </View>
 
-            <Text style={styles.sectionTitle}>Game statistics</Text>
+            <Text style={styles.sectionTitle}>
+              Game statistics
+            </Text>
 
             <View style={styles.statsContainer}>
               <StatRow
@@ -206,41 +223,49 @@ export default function ChessGameResultModal({
                 right={safeNumber(theirStats?.accuracy)}
                 suffix="%"
               />
+
               <StatRow
                 left={safeNumber(myStats?.missedWins)}
                 label="Missed wins"
                 right={safeNumber(theirStats?.missedWins)}
               />
+
               <StatRow
                 left={safeNumber(myStats?.blunders)}
                 label="Blunders"
                 right={safeNumber(theirStats?.blunders)}
               />
+
               <StatRow
                 left={safeNumber(myStats?.checks)}
                 label="Checks"
                 right={safeNumber(theirStats?.checks)}
               />
+
               <StatRow
                 left={safeNumber(myStats?.captures)}
                 label="Captures"
                 right={safeNumber(theirStats?.captures)}
               />
+
               <StatRow
                 left={safeNumber(playerScore)}
                 label="Capture score"
                 right={safeNumber(opponentScore)}
               />
+
               <StatRow
                 left={safeNumber(playerCapturedPoints)}
                 label="Captured-piece points"
                 right={safeNumber(opponentCapturedPoints)}
               />
+
               <StatRow
                 left={safeNumber(playerMaterialPoints)}
                 label="Material remaining"
                 right={safeNumber(opponentMaterialPoints)}
               />
+
               <StatRow
                 left={safeNumber(myStats?.pieceValue)}
                 label="Piece value"
@@ -250,12 +275,22 @@ export default function ChessGameResultModal({
 
             {!isDraw && didWin && (
               <View style={styles.rewards}>
-                <Text style={styles.rewardsTitle}>Game rewards</Text>
-                <Text style={styles.rewardText}>
-                  Online win: <Text style={styles.coinText}>🪙 {onlineWinCoins}</Text>
+                <Text style={styles.rewardsTitle}>
+                  Game rewards
                 </Text>
+
                 <Text style={styles.rewardText}>
-                  Daily game: <Text style={styles.coinText}>🪙 {dailyGameCoins}</Text>
+                  Online win:{" "}
+                  <Text style={styles.coinText}>
+                    🪙 {onlineWinCoins}
+                  </Text>
+                </Text>
+
+                <Text style={styles.rewardText}>
+                  Daily game:{" "}
+                  <Text style={styles.coinText}>
+                    🪙 {dailyGameCoins}
+                  </Text>
                 </Text>
               </View>
             )}
@@ -267,12 +302,21 @@ export default function ChessGameResultModal({
               onPress={() => {
                 const next = !saveSelected;
                 setSaveSelected(next);
+
                 if (next) onSaveGame?.();
               }}
             >
-              <View style={[styles.checkbox, saveSelected && styles.checkboxChecked]}>
-                {saveSelected ? <Text style={styles.checkmark}>✓</Text> : null}
+              <View
+                style={[
+                  styles.checkbox,
+                  saveSelected && styles.checkboxChecked,
+                ]}
+              >
+                {saveSelected ? (
+                  <Text style={styles.checkmark}>✓</Text>
+                ) : null}
               </View>
+
               <Text style={styles.saveText}>Save game</Text>
             </Pressable>
 
@@ -280,19 +324,28 @@ export default function ChessGameResultModal({
               style={styles.newGameButton}
               onPress={onNewGame}
             >
-              <Text style={styles.newGameText}>New Game</Text>
+              <Text style={styles.newGameText}>
+                New Game
+              </Text>
             </Pressable>
 
             <View style={styles.bottomButtons}>
-              {/* <Pressable style={styles.bottomButton} onPress={onClose}>
-                <Text style={styles.bottomButtonText}>Close</Text>
-              </Pressable> */}
-              <Pressable style={styles.bottomButton} onPress={() => router.replace("/chess")}>
-                  <Text style={styles.bottomButtonText}>Close</Text>
-                </Pressable>
+              <Pressable
+                style={styles.bottomButton}
+                onPress={() => router.replace("/chess")}
+              >
+                <Text style={styles.bottomButtonText}>
+                  Close
+                </Text>
+              </Pressable>
 
-              <Pressable style={styles.bottomButton} onPress={onReviewGame}>
-                <Text style={styles.bottomButtonText}>Review Game</Text>
+              <Pressable
+                style={styles.bottomButton}
+                onPress={onReviewGame}
+              >
+                <Text style={styles.bottomButtonText}>
+                  Review Game
+                </Text>
               </Pressable>
             </View>
           </ScrollView>
@@ -334,20 +387,14 @@ function PlayerSummary({
 }
 
 function RatingCard({
-  name,
   rating,
 }: {
-  name: string;
   rating?: RatingChangeInfo | null;
 }) {
   const change = rating?.change ?? 0;
 
   return (
     <View style={styles.ratingCard}>
-      <Text style={styles.ratingLabel} numberOfLines={1}>
-        {name}
-      </Text>
-
       <Text style={styles.ratingValue}>
         {rating ? rating.newRating : "—"}
       </Text>
@@ -357,7 +404,11 @@ function RatingCard({
           <Text
             style={[
               styles.ratingChange,
-              change > 0 ? styles.winText : change < 0 ? styles.lossText : styles.drawText,
+              change > 0
+                ? styles.winText
+                : change < 0
+                  ? styles.lossText
+                  : styles.drawText,
             ]}
           >
             {change > 0 ? "+" : ""}
@@ -369,7 +420,9 @@ function RatingCard({
           </Text>
         </>
       ) : (
-        <Text style={styles.ratingPrevious}>Rating unavailable</Text>
+        <Text style={styles.ratingPrevious}>
+          Rating unavailable
+        </Text>
       )}
     </View>
   );
@@ -391,7 +444,11 @@ function StatRow({
       <Text style={styles.statNumber}>
         {left}{suffix}
       </Text>
-      <Text style={styles.statLabel}>{label}</Text>
+
+      <Text style={styles.statLabel}>
+        {label}
+      </Text>
+
       <Text style={styles.statNumber}>
         {right}{suffix}
       </Text>
@@ -508,6 +565,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   ratingRow: {
+    marginTop: 10,
     flexDirection: "row",
     gap: 10,
   },
@@ -521,12 +579,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#052D3F",
     borderWidth: 1,
     borderColor: "#246B81",
-  },
-  ratingLabel: {
-    color: "#D5EFF5",
-    fontSize: 11,
-    fontWeight: "700",
-    textAlign: "center",
   },
   ratingValue: {
     color: "#FFFFFF",

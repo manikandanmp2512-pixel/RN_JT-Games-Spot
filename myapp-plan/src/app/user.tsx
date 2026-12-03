@@ -157,26 +157,18 @@ export default function UserScreen() {
             <View style={styles.heroDecorOne} />
             <View style={styles.heroDecorTwo} />
 
-            {/* <View style={styles.heroPill}>
-              <View style={styles.heroPillDot} />
-              <Text style={styles.heroPillText}>
-                PLAY {"\u2022"} CONNECT {"\u2022"} COMPLETE
-              </Text>
-            </View> */}
-
             <Text style={styles.welcomeHeading}>
-              <Text style={styles.heroJay}>Jay Tech</Text>
-            </Text>
-            <Text style={styles.heroSubheading}>Games Spot  <LinearGradient
+              <LinearGradient
               colors={["#021553", "#059ab8", "#210165"]}
               style={styles.brandIcon}
             >
               <Ionicons name="game-controller" size={32} color="#FFFFFF" />
             </LinearGradient>
             </Text>
+            <Text style={styles.heroSubheading}>Games Spot</Text>
             <View style={styles.heroAccentLine}>
               <View style={styles.accentLine} />
-              <Ionicons name="sparkles" size={17} color="#00D9FF" />
+              <Ionicons name="sparkles" size={20} color="#00D9FF" />
               <View style={styles.accentLine} />
             </View>
 
@@ -205,16 +197,6 @@ export default function UserScreen() {
                       end={{ x: 1, y: 1 }}
                       style={styles.gameCard}
                     >
-                      {/* <View style={styles.gameCardTop}>
-                        <Text style={styles.gameNumber}>0{index + 1}</Text>
-                        <Ionicons
-                          name="arrow-up-outline"
-                          size={18}
-                          color={game.neon}
-                          style={styles.diagonalArrow}
-                        />
-                      </View> */}
-
                       <View
                         style={[
                           styles.gameIconCircle,
@@ -243,11 +225,6 @@ export default function UserScreen() {
                             color="#FFB52E"
                           />
                         )}
-                        {/* <Ionicons
-                          name={game.icon}
-                          size={35}
-                          color={game.neon}
-                        /> */}
                       </View>
 
                       <Text style={[styles.gameTitle, { color: game.neon }]}>
@@ -277,8 +254,8 @@ export default function UserScreen() {
               <View style={styles.communityDot} />
 
               <Text style={styles.communityText}>
-                YOUR GAME.{" "}
-                <Text style={styles.communityHighlight}>YOUR COMMUNITY.</Text>
+                YOUR GAME {" "}
+                <Text style={styles.communityHighlight}>YOUR COMMUNITY</Text>
               </Text>
 
               <View style={styles.communityDot} />
@@ -307,7 +284,7 @@ export default function UserScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    marginTop: 30, 
+    // marginTop: 10, 
   },
 
   navContainer: {
@@ -520,12 +497,12 @@ const styles = StyleSheet.create({
   },
 
   heroAccentLine: {
-    width: "75%",
+    width: "100%",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 13,
-    marginTop: 20,
+    marginTop: 30,
     marginBottom: 24,
   },
 
@@ -541,6 +518,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
+    marginTop: 10,
   },
 
   gameCardWrapper: {
@@ -642,8 +620,8 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: "#15335B",
     width: "100%",
-    marginTop: 25,
-    marginBottom: 18,
+    marginTop: 40,
+    marginBottom: 35,
   },
 
   communityRow: {
@@ -652,6 +630,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+    marginBottom: 10,
   },
 
   communityDot: {
